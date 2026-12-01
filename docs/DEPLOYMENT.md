@@ -1,5 +1,9 @@
 # Deployment Notes
 
+## PPD 1.3.21 production promotion
+
+PPD 1.3.21 was deployed to GCR production on 2026-11-30 using the staging-approved qa8 runtime. The first post-deployment daily and monthly PPH captures were verified on 2026-12-01. See [production acceptance](PRODUCTION_ACCEPTANCE_1.3.21.md), [staging acceptance](STAGING_ACCEPTANCE_1.3.21.md), and [InnoDB preparation](INNODB_PREPARATION_BG.md).
+
 ## Install From Git
 
 ```bash

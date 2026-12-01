@@ -1,0 +1,51 @@
+name: Redmine database regressions
+on: [push, pull_request]
+jobs:
+  redmine-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        database: ['mariadb:10.11', 'mysql:8.0']
+    services:
+      database:
+        image: ${{ matrix.database }}
+        env:
+          MYSQL_ROOT_PASSWORD: qa_test_password
+          MYSQL_ROOT_HOST: '%'
+          MYSQL_DATABASE: redmine_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pqa_test_password"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Prepare isolated Redmine 6.1.2
+        run: |
+          curl --fail --location https://www.redmine.org/releases/redmine-6.1.2.tar.gz -o /tmp/redmine.tar.gz
+          tar -xzf /tmp/redmine.tar.gz -C /tmp
+          ln -s "$GITHUB_WORKSPACE" /tmp/redmine-6.1.2/plugins/redmine_project_percent_done
+          cat > /tmp/redmine-6.1.2/config/database.yml <<'YAML'
+          test:
+            adapter: mysql2
+            host: 127.0.0.1
+            database: redmine_test
+            username: root
+            password: qa_test_password
+            encoding: utf8mb4
+          YAML
+      - name: Install runtime dependencies
+        working-directory: /tmp/redmine-6.1.2
+        run: bundle install
+      - name: Fresh migrations and full standalone plugin suite
+        working-directory: /tmp/redmine-6.1.2
+        env:
+          RAILS_ENV: test
+          REDMINE_ROOT: /tmp/redmine-6.1.2
+        run: |
+          bundle exec rake db:migrate redmine:plugins:migrate
+          for seed in 222 28806 18926; do
+            bundle exec ruby -Itest -e 'Dir["plugins/redmine_project_percent_done/test/**/*_test.rb"].sort.each { |f| require File.expand_path(f) }' -- --seed "$seed"
+          done

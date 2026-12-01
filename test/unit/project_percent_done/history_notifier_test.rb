@@ -4,10 +4,12 @@ class ProjectPercentDone::History::NotifierTest < ActiveSupport::TestCase
   include ProjectPercentDoneTestSupport
 
   setup do
+    @original_locale = I18n.locale
     ActionMailer::Base.deliveries.clear
   end
 
   teardown do
+    I18n.locale = @original_locale
     ActionMailer::Base.deliveries.clear
   end
 
@@ -47,21 +49,23 @@ class ProjectPercentDone::History::NotifierTest < ActiveSupport::TestCase
       create_monthly_snapshot(run, test_project, 40, 'active')
       create_monthly_snapshot(run, Project.create!(:name => 'Another PPD Test', :identifier => "ppd-mail-#{SecureRandom.hex(3)}"), 60, 'closed')
 
-      assert ProjectPercentDone::History::Notifier.new(run).deliver
+      # The mail's English default must not depend on an earlier Bulgarian request.
+      assert I18n.with_locale(:bg) { ProjectPercentDone::History::Notifier.new(run).deliver }
       body = ActionMailer::Base.deliveries.last.body.decoded
 
-      assert_includes body, I18n.t(:label_project_percent_done_history_monthly_snapshots)
+      assert_includes body, I18n.t(:label_project_percent_done_history_monthly_snapshots, :locale => :en)
       assert_includes body, '2026-07-31'
       assert_includes body, '40% / 60% / 50.00%'
-      assert_includes body, "#{I18n.t(:label_project_percent_done_history_state_active)}=1"
-      assert_includes body, "#{I18n.t(:label_project_percent_done_history_state_closed)}=1"
+      assert_includes body, "#{I18n.t(:label_project_percent_done_history_state_active, :locale => :en)}=1"
+      assert_includes body, "#{I18n.t(:label_project_percent_done_history_state_closed, :locale => :en)}=1"
     end
   end
 
   private
 
   def with_email_settings(&block)
-    with_project_percent_done_settings(
+    with_settings(:default_language => 'en') do
+      with_project_percent_done_settings(
       {
         'history_email_enabled' => '1',
         'history_email_notification_level' => 'weekly_only',
@@ -69,7 +73,8 @@ class ProjectPercentDone::History::NotifierTest < ActiveSupport::TestCase
         'history_email_recipients' => 'a@example.test, b@example.test'
       },
       &block
-    )
+      )
+    end
   end
 
   def create_run(status, attributes = {})

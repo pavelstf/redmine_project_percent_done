@@ -1,5 +1,21 @@
 # Project Handoff
 
+## PPD 1.3.21 — production-approved on 2026-12-01
+
+The standard plugin is deployed and verified. The staging-approved qa8 runtime was promoted byte for byte. It was built from a tested working-tree snapshot based on `afea85a3041cbcd133130d38641ab6c7f989c660`. The `v1.3.21` tag records the accepted runtime source in Git.
+
+| Artifact | Size (bytes) | SHA-256 |
+|---|---:|---|
+| `redmine_project_percent_done-1.3.21-staging-20261128-qa8.zip` | 188790 | `a335cea787ab35315f56b2bfa9435bdaa03ef289405c8ea950784470e96c9790` |
+| `redmine_project_percent_done-1.3.21-production-20261130.zip` | 188790 | `a335cea787ab35315f56b2bfa9435bdaa03ef289405c8ea950784470e96c9790` |
+| `ppd-production-1.3.21-20261130-r6.zip` | 162123 | `0ae8d48147f6ad995f40de0cf5b3a4378342cd62fa050e432df29a782d0e330e` |
+
+Runtime ZIP root and plugin ID are `redmine_project_percent_done`. Staging and production approval are documented separately. Production run #134 verified project #9 daily snapshot #5355 and official monthly snapshot #5410. See [production acceptance](docs/PRODUCTION_ACCEPTANCE_1.3.21.md) and [staging acceptance](docs/STAGING_ACCEPTANCE_1.3.21.md). Deployment-specific scripts, original reports with hosting paths, and operator archives are retained locally.
+
+Remaining work is tracked in the [backlog](docs/BACKLOG.md).
+
+## Earlier release records
+
 ## Current closeout — production-approved r3-text, 2026-11-25
 
 - User confirmed production installation and UI OK. Full supplied output has

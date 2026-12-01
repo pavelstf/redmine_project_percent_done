@@ -4,7 +4,7 @@ module ProjectPercentDoneHelper
   end
 
   def project_percent_done_label(result)
-    "#{result.percent_done}%"
+    result.progress_available? ? "#{result.percent_done}%" : l(:label_project_percent_done_unavailable)
   end
 
   def project_percent_done_history_available?(project)

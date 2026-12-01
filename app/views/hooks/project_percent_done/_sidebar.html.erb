@@ -1,4 +1,4 @@
-<% percent_done_label = "#{result.percent_done}%" %>
+<% percent_done_label = result.progress_available? ? "#{result.percent_done}%" : l(:label_project_percent_done_unavailable) %>
 <% issue_filter_url = lambda do |issue_ids|
      visible_issue_ids = issue_ids.present? ? Issue.visible.where(:id => issue_ids).pluck(:id) : []
      if visible_issue_ids.any?
@@ -23,7 +23,11 @@
 <p>
   <strong><%= percent_done_label %></strong>
 </p>
-<%= progress_bar(result.percent_done, :legend => percent_done_label) %>
+<% if result.progress_available? %>
+  <%= progress_bar(result.percent_done, :legend => percent_done_label) %>
+<% else %>
+  <p class="warning" data-ppd-unavailable="<%= result.unavailable_reason %>"><%= l(:"text_project_percent_done_#{result.unavailable_reason}") %></p>
+<% end %>
 <%= render :partial => 'hooks/project_percent_done/snapshot_freshness',
            :locals => { :latest_snapshots => latest_snapshots } %>
 <p class="small">

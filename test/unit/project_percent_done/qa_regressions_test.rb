@@ -52,6 +52,8 @@ class ProjectPercentDone::QaRegressionsTest < ActiveSupport::TestCase
         assert_equal 50.0, default.raw_percent_done
         assert_equal default.raw_percent_done, payload[:raw_percent_done]
         assert_equal 1, payload[:excluded_parent_issue_count]
+        assert_equal 1, payload[:excluded_valid_parent_issue_count]
+        assert_equal 0, payload[:excluded_invalid_hierarchy_issue_count]
         assert_equal 1, payload[:eligible_issue_count]
         assert_equal [parent.id, direct_leaf.id].sort, payload[:issue_evidence].map { |row| row[:issue_id] }.sort
         refute_includes payload[:issue_evidence].map { |row| row[:issue_id] }, foreign_child.id

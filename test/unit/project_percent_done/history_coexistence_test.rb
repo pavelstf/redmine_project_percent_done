@@ -23,7 +23,7 @@ class ProjectPercentDone::History::CoexistenceTest < ActiveSupport::TestCase
 
     assert ProjectPercentDone::History::Coexistence.progress_history_plugin_active?
   ensure
-    Setting.plugin_redmine_project_progress_history = previous_settings if defined?(previous_settings)
+    Setting.plugin_redmine_project_progress_history = previous_settings if defined?(ProjectProgressHistory::Settings) && defined?(previous_settings)
   end
 
   def test_sanitizes_project_percent_done_history_flags

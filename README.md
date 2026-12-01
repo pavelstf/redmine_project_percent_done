@@ -2,24 +2,11 @@
 
 Redmine Project Percent Done calculates an absolute project completion percentage from issue `% Done` values and issue weights.
 
-The plugin is designed for Redmine 6.1.x and aims to remain compatible with Redmine 5.x.
+**1.3.21** was deployed to production on 2026-11-30 using the staging-approved qa8 runtime. The first automatic daily and official monthly PPH captures were verified on 2026-12-01. See [production acceptance](docs/PRODUCTION_ACCEPTANCE_1.3.21.md) and [staging acceptance](docs/STAGING_ACCEPTANCE_1.3.21.md).
 
-Current release: **1.3.20 r3-text — production-approved** (2026-11-25), public contract **1.0**, calculation algorithm
-**1.2**, optional evidence schema **1.0**. Redmine 6.1.2 is the validated local
-test target; broader compatibility is an aim rather than fresh certification.
+This release distinguishes invalid hierarchy from valid excluded parents, exposes unavailable progress explicitly, and adds MySQL/MariaDB migration and locked backup safeguards. Public contract **1.0**, calculation algorithm **1.2**, evidence schema **1.0**, and history schema **4**. REST clients must handle a null percentage when progress is unavailable. Redmine **6.1.2** is the validated test target.
 
-Staging r2 was accepted and the identical runtime was successfully installed
-and verified on production on 2026-11-25, including PB/PPH provider checks and
-two real-project UI comparisons. A subsequent local text correction clarifies
-that parents are excluded regardless of the children's project; that correction
-is packaged separately as **1.3.20 r3-text** for staging and production and has
-been installed and accepted on both staging and production.
-The accepted r2 ZIPs remain unchanged.
-See [production instructions](docs/PRODUCTION_RUNBOOK_1.3.20_R2.md).
-
-The natural production PPH cron run on 2026-11-26 created 55 daily snapshots,
-all verified with algorithm 1.2, complete evidence and the correct Europe/Sofia
-period. PPD-OPS-01 is closed; see [capture acceptance](docs/PPH_CRON_ACCEPTANCE_20261126.md).
+See the [changelog](CHANGELOG.md), [deployment notes](docs/DEPLOYMENT.md), and [QA matrix](docs/QA_1.3.21_BG.md).
 
 ## Features
 

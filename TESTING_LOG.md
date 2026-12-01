@@ -1,5 +1,252 @@
 # Testing Log
 
+## 2026-12-01 — production PPD 1.3.21 acceptance
+
+Read-only verification of successful cron run #134 (00:20:11–00:20:21 Europe/Sofia) confirmed 55 new daily rows. For project #9, daily #5355 covered 2026-12-01 and official monthly #5410 covered 2026-11-01–30, sourced from #5355 with a target of 2026-12-01 and offset 0. Both reported PPD 1.3.21, algorithm 1.2, and Complete evidence. Both production verification markers passed. See [production acceptance](docs/PRODUCTION_ACCEPTANCE_1.3.21.md).
+
+The r6 operator handoff passed seven simulated production lifecycle scenarios and 14 real loopback HTTP/TLS tests with 31 assertions. Staging and production maintenance, locked backups, InnoDB conversion, migrations 003/004, API checks and web/cron restoration were verified in the target environments. See the [staging acceptance](docs/STAGING_ACCEPTANCE_1.3.21.md) and [production acceptance](docs/PRODUCTION_ACCEPTANCE_1.3.21.md).
+
+## 2026-11-28 - 1.3.21 qa8 / R7-01, R7-02, R7-03
+
+- Shared dump helper writes .partial and publishes .sql after successful
+  nonempty dump only; failure/spawn errors become .failed. Used by both
+  preparation and installer. Tests prove failed dumps cannot appear valid.
+- Project reference report includes engines, orphan count and bounded snapshot
+  IDs, existing cascade. All project checks run before history DDL/code swap,
+  including a pending 003. Existing orphans/core MyISAM refuse without cleanup.
+- 004 adds missing legacy project cascade; fresh existing FK is retained.
+  Wrong FK action/target refuses; compatible project IDs can widen without
+  narrowing, including fresh unsigned BIGINT PKs. Schema version is now 4.
+- Redmine Project#destroy regression checks removal of both snapshots and
+  details. Native legacy test also exercises ActiveRecord destroy through
+  the newly installed FK chain while preserving other project history.
+- Backup preflight is its own runner phase. Prepared apply reports no-op
+  without invoking dump, locks or creating backup/report artifacts.
+- Native private MariaDB 10.6.23 / AR 6.1.4.1 / Ruby 3.0.2: 17 passing groups,
+  exact GCR schema with 5001 synthetic detail rows; original/partial/mixed
+  engines, dump restore, privileges, tool entry point, orphan refusal,
+  interrupted preparation, repeat migration 004, incorrect FK refusal and
+  fresh unsigned project PK compatibility. New qa8 report; no remote actions.
+- Focused run exposed invalid daily period in the new legacy model fixture;
+  corrected to weekly. Seed loader applies pending plugin migration and checks
+  the persisted schema version directly (Redmine caches current_version).
+- Full shared Redmine 6.1.2 / Ruby 3.3.11 / SQLite with PPH:
+  seed 222: 192 runs, 1329 assertions, 0 failures, 0 errors, 0 skips;
+  seed 28806: 192 runs, 1329 assertions, 0 failures, 0 errors, 0 skips;
+  seed 18926: 192 runs, 1329 assertions, 0 failures, 0 errors, 0 skips.
+  Pending plugin migration 004 applied to isolated test DB before full runs;
+  persisted schema version verified. No real history or core engine modified.
+- Full without PPH, seed 222: 192 runs, 1323 assertions, 0 failures,
+  0 errors, 2 expected optional skips; PPH junction restored.
+- Package operators are tested after assembly against 1.3.20 and 1.3.21;
+  those shell scenarios mock Rails/DB. Native DB cases are independent.
+- No production/staging changes, commit or push. Production stays 1.3.20 r3-text.
+
+## 2026-11-28 - 1.3.21 qa7 / MyISAM, engine preflight and backup safety
+
+- Real staging qa6 failed on MyISAM after first reference widening. Owner
+  restored code/assets to 1.3.20; schema widening retained. This is now an
+  explicit regression state, not a successful staging acceptance.
+- Added standalone database-safety helper, used by 001/003, extracted-candidate
+  preflight and backup. Fresh MySQL history uses explicit InnoDB. Unsupported,
+  mixed or unknown engines refuse before history DDL or code replacement.
+- Full-database engine inventory rejects transactional dumps with non-InnoDB;
+  locked mode requires explicit all-writers-stopped acknowledgement. Dump
+  privilege/failure remains fatal before conversion/replacement; no fallback.
+- Separate staging inspect/apply tool: no implicit conversion; locked backup,
+  0600 SQL + SHA/report, then only three PPD history tables. Checks content,
+  counts, columns/default/null, indexes, PK, collation and auto-increment;
+  interruption leaves backup/report and supports inspected repeat preparation.
+- Exact schema-only GCR fixture extracted from 2026-11-28 owner log; synthetic
+  UTF8 evidence and 5001 detail rows; no user data in fixture or artifacts.
+- Actual private MariaDB 10.6.23 / Ruby 3.0.2 / AR 6.1.4.1 migration/procedure
+  checks are separate from full shared Redmine 6.1.2 / Ruby 3.3.11 SQLite runs.
+  Native scenarios cover original/partial/mixed MyISAM, refusal/repeat,
+  locked dump/restore, denied LOCK TABLES, interrupted/resumed conversion,
+  actual preparation entry point, fresh default-MyISAM and partial 001 refusal.
+- Native report is new qa7 evidence, not reused qa4. GitHub MariaDB/MySQL CI
+  and full Redmine/MariaDB 7.2 certification remain independent QA gates.
+- Focused initial runs caught and corrected Zeitwerk helper placement and
+  an engine-support mock mismatch; these failed attempts are not passing runs.
+- Full shared Redmine suite with PPH:
+  seed 222: 185 runs, 1297 assertions, 0 failures, 0 errors, 0 skips;
+  seed 28806: 185 runs, 1297 assertions, 0 failures, 0 errors, 0 skips;
+  seed 18926: 185 runs, 1297 assertions, 0 failures, 0 errors, 0 skips.
+  Core migration preparation ran before the first seed; following seeds reuse
+  the current isolated DB. New tests cover unknown engines and backup policy.
+- Full without PPH, seed 222: 185 runs, 1291 assertions, 0 failures,
+  0 errors, 2 expected optional skips; PPH junction restored.
+- Native qa7 report has 12 passing scenario groups, including denied LOCK
+  TABLES and the actual preparation entry point in an isolated Rails shim.
+  Private MariaDB server was shut down after the checks.
+- Packaged operator harness covers 22 cases from 1.3.20 and another 1.3.21
+  build, including engine/backup refusal before backups/replacement/restart.
+  Final archive is tested after assembly; those Rails/DB calls are mocked.
+- External logs and private runtime artifacts remain outside the repository.
+  No staging/production execution, commit or push; production stays 1.3.20 r3-text.
+
+## 2026-11-27 - 1.3.21 qa6 / R5-01
+
+- Rollback without arguments checks the marker before reading it and reports
+  its missing absolute path plus guidance to pass an absolute backup path.
+- Operator regression verifies nonzero refusal, unchanged code/assets,
+  no marker creation and no Passenger restart. Existing explicit/default
+  rollback, marker update and failure recovery scenarios are retained.
+- Runtime code unchanged from qa5; package verification compares bytes.
+  MariaDB migration evidence remains explicitly reused from qa4; independent
+  qa5 MariaDB QA closed R4-01/R4-02. No new full MariaDB/MySQL run claimed.
+- Full shared Redmine 6.1.2 / Ruby 3.3.11 / SQLite suite with PPH:
+  - seed 222: 180 runs, 1278 assertions, 0 failures, 0 errors, 0 skips;
+  - seed 28806: 180 runs, 1278 assertions, 0 failures, 0 errors, 0 skips;
+  - seed 18926: 180 runs, 1278 assertions, 0 failures, 0 errors, 0 skips.
+  Core database preparation ran before the first seed; subsequent runs reused
+  the current isolated test database. No plugin migration changed in qa6.
+- Full without PPH, seed 222: 180 runs, 1272 assertions, 0 failures,
+  0 errors, 2 expected optional skips. PPH junction restored.
+- Packaged operator harness covers 20 checks for each starting version
+  (1.3.20 and 1.3.21); final ZIP scripts are checked after assembly.
+  Rails/DB calls are mocked; shell/files/tar/assets operations are real.
+  Archive inventories/checksums, UTF-8/LF and Bash/embedded Ruby syntax are
+  verified on the final package; external qa6-operator-* and qa6-verify logs
+  record the post-assembly results without changing the packaged source.
+- Fresh qa6 fixed-seed evidence is outside the repository under
+  <test runtime>*.
+- No deployment, commit or push; production remains 1.3.20 r3-text.
+
+## 2026-11-27 - 1.3.21 qa5 / R4-01 and R4-02
+
+- Full shared Redmine 6.1.2 / Ruby 3.3.11 / SQLite suite with PPH:
+  - seed 222: 180 runs, 1278 assertions, 0 failures, 0 errors, 0 skips;
+  - seed 28806: 180 runs, 1278 assertions, 0 failures, 0 errors, 0 skips;
+  - seed 18926: 180 runs, 1278 assertions, 0 failures, 0 errors, 0 skips.
+- Controller and notifier teardown restore incoming locale. Monthly mail test
+  deliberately sends under bg and checks English mail labels explicitly.
+- Shared-runtime preparation applies pending core migrations before first seed;
+  later runs reuse the prepared isolated database. The seeded loader normalizes
+  Windows paths, removes its loader argument and refuses an empty file list.
+  Early empty loader attempts were discarded, not counted as passing suites.
+- Full without PPH, seed 222: 180 runs, 1272 assertions, 0 failures,
+  0 errors, 2 expected optional integration skips. PPH junction restored.
+- CI MariaDB 10.11 / MySQL 8.0 now runs all three seeds; CI was not run here.
+- Operator harness adds missing/relative backup refusal and exactly one preflight
+  STEP, alongside previous install/repeat/rollback/marker failure scenarios.
+  Packaged scripts: 19/19 checks from 1.3.20 and 19/19 from another 1.3.21
+  build, 38 passed in total; Rails/DB mocked, real shell/files/tar/assets.
+  Final archive is checked again after recording these results.
+  Both Bash scripts and embedded Ruby passed syntax checks; 332 payload hashes
+  and all UTF-8/LF text passed archive verification.
+- Runtime code byte identity against immutable qa4 is enforced by the builder.
+  MariaDB DDL evidence is explicitly reused from qa4, not a new full database run.
+- External evidence: <test runtime>*.
+  No remote deployment, commit or push. Production remains 1.3.20 r3-text.
+
+## 2026-11-27 - 1.3.21 qa4 / R3-01 and R3-02
+
+- Successful rollback now atomically records the selected backup only after
+  registry/schema verification; a failed restored-version check leaves it alone.
+  Explicit selection followed by default rollback cannot reuse a stale target.
+- Dedicated history reference preflight shell/Ruby mode before backup/code
+  replacement; rollback uses a compact rollback-only verifier without preflight.
+- Preflight data categories are disjoint for sign/range/orphans, with at most
+  three example history row IDs per data problem. No subjects/contact data printed.
+- Focused preflight tests: seed 28733, 3 runs, 27 assertions, zero failures/
+  errors/skips. Full with PPH: seed 47298, 180 runs, 1278 assertions,
+  0 failures, 0 errors, 0 skips (21.738988s).
+- Full without PPH: seed 58396, 180 runs, 1272 assertions, 0 failures,
+  0 errors, 2 expected optional skips (20.942373s). Runtime junction restored.
+  Core preparation completed on focused run; final runs skip redundant preparation.
+- Actual standalone MariaDB 10.6.23/AR 6.1.4.1: valid migration regressions and
+  read-only refusal/repeat cases pass; negative/overflow are not also orphans,
+  sample row IDs present. These are DDL checks, not full Redmine/MariaDB certification.
+- Operator regressions include dedicated preflight phase, explicit-target marker
+  update, subsequent default rollback, and no marker update on failed verification.
+  Packaged scripts are tested after assembly. Correct log/production.log used.
+- QA artifacts remain outside repository in <test runtime>
+  No deployment/commit/push; old archives preserved; production remains 1.3.20 r3-text.
+
+## 2026-11-27 - 1.3.21 qa3 / R2-01 and R2-04
+
+- Migration 003 now builds a complete read-only preflight plan before any DDL.
+  Orphan/sign/range/type errors report table/column/target/count and recovery
+  guidance. Installer calls the extracted candidate's preflight before backups
+  and installed code replacement, including when 003 is already recorded.
+- Identical-build checksum failures use phase=installed build integrity verification.
+- Focused preflight regressions: seed 6297, 3 runs, 25 assertions, zero failures/
+  errors/skips. Last-reference orphans prevent the first DDL; all counts collected.
+- Full shared Redmine 6.1.2/SQLite with PPH: seed 1381, 180 runs,
+  1276 assertions, 0 failures, 0 errors, 0 skips (26.922525s).
+- Without PPH: seed 58495, 180 runs, 1270 assertions, 0 failures,
+  0 errors, 2 expected optional-PPH skips (27.201032s). Runtime junction restored.
+  Normal DB preparation ran for focused tests; no schema-version change,
+  so redundant preparation skipped for final full runs.
+- Actual standalone MariaDB 10.6.23/ActiveRecord 6.1.4.1/Ruby 3.0.2:
+  fresh/repeat/partial-001 recovery and valid upgrade cases pass. Orphan in
+  last reference, negative unsigned ID, narrowing and overflow each refuse
+  before DDL; SHOW CREATE TABLE and row values unchanged after both attempts.
+  These are DDL checks, not a full Redmine/MariaDB suite or remote deployment.
+- qa3 operator harness adds corruption-phase and preflight-before-replacement
+  regressions. Package/operator evidence is kept outside repository under
+  <test runtime> Original qa1/qa2 ZIPs preserved.
+- Real GCR staging/PPH, REST consumer review, independent re-QA and release
+  commit/tag remain pending gates. No production deployment or history repair.
+
+## 2026-11-26 - 1.3.21 qa2 / PPD-21-01..06
+
+- Fixed all six reported code/operator findings for repeat QA. Production
+  remains 1.3.20 r3-text; no real staging/production action performed.
+- PPD-21-01: migration 001 now uses bigint history references and idempotent
+  table/index/FK creation. New migration 003 checks actual target PK widths/
+  signedness, widens only when needed, preserves/restores constraints, adds
+  missing history constraints and refuses narrowing/overflow. Down is irreversible.
+- Actual standalone MariaDB 10.6.23 / ActiveRecord 6.1.4.1 / Ruby 3.0.2 checks
+  passed: fresh 001/002/003, repeat, partial-001 recovery, old-reference upgrade,
+  repeated 003, matching int32 schema. Existing row values preserved.
+  These are real DDL checks, NOT a full Redmine 6.1.2/MariaDB run. New CI matrix
+  targets MariaDB 10.11/MySQL 8.0 with Redmine 6.1.2; CI not run locally.
+- PPD-21-02 focused HTML/JSON/XML tests: 2 runs, 32 assertions, zero failures/
+  errors/skips (seed 60725). UI has no bar for unavailable data, REST returns
+  null/nil and availability/reason; true zero stays numeric.
+- PPD-21-03: monotonic duration plus frozen-calendar collector tests. Regression
+  injects historical now and deterministic clock, expecting duration 1250ms.
+- PPD-21-04 final with PPH: seed 578, 177 runs, 1251 assertions, 0 failures,
+  0 errors, 0 skips (80.483134s). Without PPH: seed 29439, 177 runs,
+  1245 assertions, 0 failures, 0 errors, 2 explicit optional-PPH skips (30.187610s).
+  Temporarily moved only the runtime junction; restored it in finally.
+- Pending plugin migration 003 applied to isolated SQLite runtime; normal core
+  preparation had completed before final runs, so redundant DB preparation skipped.
+- Earlier full run: 177/1249/1 failure/0 errors/0 skips due to exact hook-count
+  expectation under duplicate Windows junction registrations; now checks both
+  surfaces without requiring a unique alias count. Application behavior unchanged.
+- PPD-21-05: installer verifies exact manifest and previous success marker for
+  no-op repeats; incomplete same-build attempts stop; explicit-backup rollback.
+  PPD-21-06: qa2 labels/work paths and grouped counters. Operator archive checks
+  are performed after packaging; no live deployment certification is implied.
+- All test/runtime artifacts outside repo: <test runtime>
+
+## 2026-11-26 - 1.3.21 qa1 / PPD-N-01
+
+- Implemented NULL-only invalid_hierarchy classification, additive diagnostic
+  counters, stable legacy V1 counter, EN/BG/fallback labels, details/filter/CSV.
+  Version 1.3.21; algorithm 1.2 and API/evidence 1.0 unchanged.
+- Focused controller: 2 runs, 31 assertions, 0 failures/errors/skips (seed 16649).
+  Focused calculator/API/PB/PPH: 4 runs, 83 assertions, 0 failures/errors/skips
+  (seed 61986). Full run also covers the subsequently added fifth hierarchy
+  regression (real children on invalid parent; no history/evidence writes).
+- FINAL full Redmine 6.1.2 suite: seed 50398, 172 runs, 1208 assertions,
+  0 failures, 0 errors, 0 skips; 19.145235s. Normal core DB migrations enabled.
+- Runtime preparation: applied PPH plugin migrations 1..5 and Issue Limits
+  Warning migrations 1..2 only to isolated PPD test SQLite DB. Initial full
+  run had 172/1203/0 failures/2 errors from missing RILW table. Following run
+  had 172/1208/1 failure/0 errors from a missing cached PPD hook registration.
+  Hooks test setup now ensures registration after clearing shared hook caches.
+- PPH adapter and EvidenceStore availability_for verified through real
+  SnapshotPayload: new reason/metrics preserved and evidence complete.
+  PB's existing provider compatible and raw percentage unchanged.
+- All 50 locale YAMLs validated; no source hierarchy repairs. QA-only install
+  packages preserve existing snapshots; no staging/production deployment.
+- Logs and exit marker: <test runtime>
+  Packaging provenance is a hashed tested workspace, not a fabricated Git tag.
+
 ## 2026-11-26 - PPD-OPS-01 closed: natural production PPH capture
 
 - Reviewed complete user-supplied read-only production checker output.

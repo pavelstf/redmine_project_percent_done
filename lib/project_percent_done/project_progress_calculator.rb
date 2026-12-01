@@ -120,10 +120,11 @@ module ProjectPercentDone
 
       # Redmine's nested set spans projects. A parent is never a leaf, even if
       # all of its children belong to other projects.
+      @invalid_hierarchy_issue_ids = all_issues.select { |issue| issue.lft.nil? || issue.rgt.nil? }.map(&:id).to_set
       @parent_issue_ids = all_issues.reject do |issue|
-        issue.lft && issue.rgt && issue.rgt == issue.lft + 1
+        @invalid_hierarchy_issue_ids.include?(issue.id) || issue.rgt == issue.lft + 1
       end.map(&:id).to_set
-      all_issues.reject { |issue| @parent_issue_ids.include?(issue.id) }
+      all_issues.reject { |issue| @invalid_hierarchy_issue_ids.include?(issue.id) || @parent_issue_ids.include?(issue.id) }
     end
 
     def done_ratio_for(issue)
@@ -215,6 +216,7 @@ module ProjectPercentDone
     end
 
     def not_included_reason(issue)
+      return :invalid_hierarchy if @invalid_hierarchy_issue_ids && @invalid_hierarchy_issue_ids.include?(issue.id)
       return :parent_issue_excluded if ProjectPercentDone::Settings.issue_scope == 'leaf_issues_only' && parent_issue_in_project?(issue)
       return :non_progress_status_and_tracker if excluded_by_non_progress_status?(issue) && excluded_by_non_progress_tracker?(issue)
       return :non_progress_status if excluded_by_non_progress_status?(issue)
@@ -288,6 +290,8 @@ module ProjectPercentDone
         :unestimated_eligible_issue_count => unestimated_eligible_issues.size,
         :included_issue_count => 0,
         :excluded_parent_issue_count => all_issues.size - scoped_candidate_issues.size,
+        :excluded_invalid_hierarchy_issue_count => @invalid_hierarchy_issue_ids ? @invalid_hierarchy_issue_ids.size : 0,
+        :excluded_valid_parent_issue_count => @parent_issue_ids ? @parent_issue_ids.size : 0,
         :excluded_non_progress_issue_count => excluded_non_progress_issues.size,
         :excluded_non_progress_estimated_hours => excluded_non_progress_issues.select { |issue| estimated?(issue) }.sum { |issue| issue.estimated_hours.to_f },
         :excluded_non_progress_applied_weight => excluded_non_progress_issues.select { |issue| estimated?(issue) }.sum { |issue| issue.estimated_hours.to_f },

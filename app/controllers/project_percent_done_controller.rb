@@ -57,8 +57,10 @@ class ProjectPercentDoneController < ApplicationController
     {
       :project_id => @project.id,
       :project_identifier => @project.identifier,
-      :percent_done => @result.percent_done,
-      :raw_percent_done => @result.raw_percent_done,
+      :percent_done => @result.progress_available? ? @result.percent_done : nil,
+      :raw_percent_done => @result.progress_available? ? @result.raw_percent_done : nil,
+      :progress_available => @result.progress_available?,
+      :unavailable_reason => @result.unavailable_reason,
       :issue_count => @result.issue_count,
       :not_included_issue_count => @result.not_included_issue_count,
       :estimated_issue_count => @result.estimated_issue_count,

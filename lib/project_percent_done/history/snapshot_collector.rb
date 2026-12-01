@@ -22,10 +22,11 @@ module ProjectPercentDone
 
       attr_reader :now, :source, :preview
 
-      def initialize(now: nil, source: 'cron', preview: false)
+      def initialize(now: nil, source: 'cron', preview: false, clock: -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) })
         @now = now || Time.zone.now
         @source = source.to_s
         @preview = preview
+        @clock = clock
       end
 
       def call
@@ -33,6 +34,7 @@ module ProjectPercentDone
         return preview_result if preview
 
         with_collector_lock do
+          @run_started_monotonic = @clock.call
           run = ProjectPercentDoneCollectionRun.create!(
             :source => source,
             :status => 'running',
@@ -333,7 +335,7 @@ module ProjectPercentDone
         completed_at = Time.zone.now
         run.status = status
         run.completed_at = completed_at
-        run.duration_ms = ((completed_at - run.started_at) * 1000).round
+        run.duration_ms = ((@clock.call - @run_started_monotonic) * 1000).round
         run.save!
         run
       end

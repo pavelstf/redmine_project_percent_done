@@ -1,8 +1,15 @@
 api.project_percent_done do
   api.project_id @project.id
   api.project_identifier @project.identifier
-  api.percent_done @result.percent_done
-  api.raw_percent_done @result.raw_percent_done
+  if @result.progress_available?
+    api.percent_done @result.percent_done
+    api.raw_percent_done @result.raw_percent_done
+  else
+    api.percent_done nil, :nil => true
+    api.raw_percent_done nil, :nil => true
+  end
+  api.progress_available @result.progress_available?
+  api.unavailable_reason(@result.unavailable_reason&.to_s)
   api.issue_count @result.issue_count
   api.not_included_issue_count @result.not_included_issue_count
   api.estimated_issue_count @result.estimated_issue_count

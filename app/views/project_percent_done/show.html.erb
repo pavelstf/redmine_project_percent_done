@@ -52,7 +52,11 @@
     <%= project_percent_done_label(@result) %>
   </p>
 
-  <%= progress_bar(@result.percent_done, :legend => project_percent_done_label(@result)) %>
+  <% if @result.progress_available? %>
+    <%= progress_bar(@result.percent_done, :legend => project_percent_done_label(@result)) %>
+  <% else %>
+    <p class="warning" data-ppd-unavailable="<%= @result.unavailable_reason %>"><%= l(:"text_project_percent_done_#{@result.unavailable_reason}") %></p>
+  <% end %>
 
   <table class="list">
     <tbody>
@@ -83,6 +87,14 @@
       <tr>
         <th><%= l(:label_project_percent_done_unestimated_issue_count) %></th>
         <td><%= @result.unestimated_issue_count %></td>
+      </tr>
+      <tr>
+        <th><%= l(:label_project_percent_done_excluded_valid_parent_issue_count) %></th>
+        <td><%= @result.excluded_valid_parent_issue_count %></td>
+      </tr>
+      <tr>
+        <th><%= l(:label_project_percent_done_excluded_invalid_hierarchy_issue_count) %></th>
+        <td><%= @result.excluded_invalid_hierarchy_issue_count %></td>
       </tr>
       <tr>
         <th><%= l(:label_project_percent_done_excluded_non_progress_issue_count) %></th>
@@ -289,6 +301,7 @@
       </label>
       <div class="ppd-filter-chips" role="group" aria-label="<%= l(:label_project_percent_done_quick_filters) %>">
         <button type="button" data-ppd-quick-filter="" class="ppd-filter-chip ppd-filter-chip-active ppd-filter-chip-all"><span class="ppd-filter-label"><%= l(:label_all) %></span><span class="ppd-filter-count-badge"><%= not_included_quick_filter_counts[''] %></span></button>
+        <button type="button" data-ppd-quick-filter="invalid_hierarchy" class="ppd-filter-chip ppd-filter-chip-muted"><span class="ppd-filter-label"><%= l(:label_project_percent_done_filter_invalid_hierarchy) %></span><span class="ppd-filter-count-badge"><%= not_included_quick_filter_counts['invalid_hierarchy'] %></span></button>
         <button type="button" data-ppd-quick-filter="parent_issue_excluded" class="ppd-filter-chip ppd-filter-chip-muted"><span class="ppd-filter-label"><%= l(:label_project_percent_done_filter_parent_issues) %></span><span class="ppd-filter-count-badge"><%= not_included_quick_filter_counts['parent_issue_excluded'] %></span></button>
         <button type="button" data-ppd-quick-filter="non_progress_status" class="ppd-filter-chip ppd-filter-chip-warning"><span class="ppd-filter-label"><%= l(:label_project_percent_done_filter_non_progress_status) %></span><span class="ppd-filter-count-badge"><%= not_included_quick_filter_counts['non_progress_status'] %></span></button>
         <button type="button" data-ppd-quick-filter="non_progress_tracker" class="ppd-filter-chip ppd-filter-chip-warning"><span class="ppd-filter-label"><%= l(:label_project_percent_done_filter_non_progress_tracker) %></span><span class="ppd-filter-count-badge"><%= not_included_quick_filter_counts['non_progress_tracker'] %></span></button>

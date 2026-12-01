@@ -36,9 +36,9 @@ class ProjectPercentDoneControllerTest < ActionController::TestCase
           non_progress_status_scope non_progress_tracker_ids
           non_progress_tracker_names non_progress_tracker_scope
           not_included_issue_count percent_done
-          project_id project_identifier raw_percent_done total_weight
+          project_id project_identifier raw_percent_done total_weight progress_available unavailable_reason
           unestimated_issue_count unestimated_issue_mode warnings
-        ],
+        ].sort,
         payload['project_percent_done'].keys.sort
       )
     end

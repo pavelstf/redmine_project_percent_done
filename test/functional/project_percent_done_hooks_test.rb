@@ -8,6 +8,10 @@ class ProjectPercentDoneHooksTest < ActionController::TestCase
     @request.session[:user_id] = 1
     # Rebuild Redmine's global hook cache after other tests/reloads.
     Redmine::Hook.clear_listeners_instances
+    # Shared-runtime reloads can remove this plugin's listener registration.
+    unless Redmine::Hook.hook_listeners(:view_projects_show_right).any? { |listener| listener.is_a?(ProjectPercentDone::Hooks) }
+      Redmine::Hook.add_listener(ProjectPercentDone::Hooks)
+    end
   end
 
   def test_project_overview_hook_renders_history_link_without_plugin_helper_context
@@ -39,6 +43,19 @@ class ProjectPercentDoneHooksTest < ActionController::TestCase
                         "raw=#{ProjectPercentDone::ProjectProgressCalculator.new(test_project).call.raw_percent_done.inspect}, " \
                         "listeners=#{Redmine::Hook.hook_listeners(:view_projects_show_right).map { |hook| hook.class.name }.inspect}"
       end
+    end
+  end
+
+  def test_overview_and_sidebar_distinguish_unavailable_progress_from_zero
+    issue = create_test_issue(:estimated_hours => 2)
+    Issue.where(:id => issue.id).update_all(:lft => nil)
+    with_project_percent_done_settings('display_overview' => '1', 'display_sidebar' => '1') do
+      get :show, :params => { :id => test_project.identifier }
+      assert_response :success
+      # Junction aliases can register duplicate hook instances in the Windows runtime.
+      assert_select '#sidebar p[data-ppd-unavailable="no_eligible_issues"]', :minimum => 1
+      assert_select '#content .project-percent-done p[data-ppd-unavailable="no_eligible_issues"]', :minimum => 1
+      assert_select '.project-percent-done table.progress', :count => 0
     end
   end
 

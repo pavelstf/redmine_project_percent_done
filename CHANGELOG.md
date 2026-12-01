@@ -4,6 +4,54 @@ All notable changes to this project are documented in this file.
 
 The format follows the spirit of Keep a Changelog, and this project uses semantic versioning.
 
+## [1.3.21] - 2026-11-30
+
+GCR production deployment used the staging-approved qa8 runtime. See the
+[production acceptance with PPH verification](docs/PRODUCTION_ACCEPTANCE_1.3.21.md).
+
+qa8 (2026-11-28): R7-01 publishes successful dumps atomically from .partial;
+failed dumps are .failed. R7-02 adds project reference inspect/preflight and
+migration 004 for missing ON DELETE CASCADE; orphans/incompatible core engines
+refuse without cleanup. R7-03 separates backup phase and skips unnecessary
+prepared apply backups. Code rollback retains migrations 3/4.
+
+qa7 (2026-11-28): reject unsupported history engines before DDL/deployment;
+force InnoDB on fresh MySQL history tables and validate existing FK targets.
+Full-database backup rejects non-InnoDB in transactional mode; explicit locked
+mode requires all writers stopped. Separate inspect/apply legacy preparation
+backs up first and verifies data/schema while allowing interrupted conversion
+recovery. Exact staging MyISAM DDL and partially widened qa6 state are tested.
+
+qa6 (2026-11-27): R5-01 adds a descriptive missing rollback-marker error
+with absolute backup-path guidance, before restoration. Regression verifies
+unchanged code/assets, no marker creation and no restart. Runtime code unchanged.
+
+qa5 (2026-11-27): R4-01 restores test locales and pins mail assertions to
+the mail language, including a Bulgarian caller locale regression. CI uses
+fixed seeds 222, 28806 and 18926. R4-02 prints one preflight STEP and clearly
+rejects missing/relative rollback paths. Runtime code is identical to qa4.
+
+qa4 (2026-11-27): update rollback target marker atomically after verified restore;
+dedicated preflight phase, bounded history row-ID examples and disjoint error
+categories; compact rollback verifier without unused preflight code.
+
+qa3 (2026-11-27): read-only preflight across all history references before the
+first DDL and before installed code replacement; contextual orphan/type/range
+diagnostics with recovery guidance. Correct installed-build integrity phase.
+History row values, live percentages and schema version 3 are unchanged.
+
+qa2 remediation: repeatable MySQL/MariaDB migration 001 with bigint history
+references, conditional migration 003 preserving rows/constraints; unavailable
+live UI/REST (null + availability/reason), monotonic collector duration and
+frozen-clock tests, optional-PPH test guards, exact-build deployment no-op,
+explicit backup selection on rollback, cleaned QA names/counter layout.
+Added MariaDB/MySQL Redmine CI. REST consumers must accept null progress.
+
+- PPD-N-01: separate invalid_hierarchy exclusion reason for missing lft/rgt.
+- Add distinct invalid/parent counters without changing legacy V1 counter meaning.
+- Add EN/BG and fallback labels, details counters/filter and CSV reason.
+- Preserve algorithm 1.2, API/evidence 1.0 and stored history.
+
 ## [1.3.20] - 2026-11-24
 
 r3-text (2026-11-25), approved on staging and production: corrected the parent

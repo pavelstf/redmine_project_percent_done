@@ -29,6 +29,20 @@ class ProjectPercentDone::History::SnapshotCollectorTest < ActiveSupport::TestCa
     end
   end
 
+  def test_duration_uses_monotonic_clock_independent_of_historical_now
+    logical_now = Time.zone.local(2020, 1, 6, 0, 20)
+    ticks = [100.0, 101.25].each
+    with_progress_history_plugin_active(false) do
+      with_history_settings do
+        result = ProjectPercentDone::History::SnapshotCollector.new(:now => logical_now,
+          :source => 'test', :clock => -> { ticks.next }).call
+        assert_equal 1250, result.run.duration_ms
+        assert_equal logical_now, result.run.started_at
+        assert_operator result.run.completed_at, :>, logical_now
+      end
+    end
+  end
+
   def test_daily_capture_rotates_only_the_previous_operational_snapshot
     with_history_settings do
       collect_at(2026, 7, 13, 0, 15)
@@ -212,7 +226,9 @@ class ProjectPercentDone::History::SnapshotCollectorTest < ActiveSupport::TestCa
 
   def collect_at(year, month, day, hour, minute)
     now = Time.zone.local(year, month, day, hour, minute)
-    ProjectPercentDone::History::SnapshotCollector.new(:now => now, :source => 'test').call
+    travel_to(now) do
+      ProjectPercentDone::History::SnapshotCollector.new(:now => now, :source => 'test').call
+    end
   end
 
   def latest_project_snapshot

@@ -1,6 +1,6 @@
 module ProjectPercentDone
   PLUGIN_ID = 'redmine_project_percent_done'.freeze
-  PLUGIN_VERSION = '1.3.20'.freeze
+  PLUGIN_VERSION = '1.3.21'.freeze
   ALGORITHM_VERSION = '1.2'.freeze
 end
 

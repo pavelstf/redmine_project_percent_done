@@ -16,7 +16,7 @@ snapshots captured by this plugin.
 
 | Version | Value |
 |---|---|
-| Plugin release | `1.3.20` |
+| Plugin release | `1.3.21` (QA candidate) |
 | Public contract | `1.0` |
 | Historical contract | `1.0` |
 | Calculation algorithm | `1.2` |
@@ -25,6 +25,41 @@ snapshots captured by this plugin.
 The algorithm version identifies calculation semantics independently from the
 plugin release. Fields may be added compatibly to V1, but breaking a field's
 meaning requires a new public API namespace.
+
+### 1.3.21 hierarchy diagnostics (additive V1 extension)
+
+`excluded_parent_issue_count` retains its legacy meaning: all rows excluded by
+the leaf-scope hierarchy check, including missing lft/rgt. Do not add this legacy
+counter to the two new counters; that would double-count excluded tasks.
+
+- `excluded_invalid_hierarchy_issue_count`: missing lft and/or rgt (NULL only).
+- `excluded_valid_parent_issue_count`: other non-leaf rows under the existing
+  predicate. "Valid" means neither boundary is NULL, not a complete audit of
+  nested-set integrity. Reversed/overlapping bounds and parent_id inconsistencies
+  are outside this diagnostic extension.
+- Legacy count = invalid-hierarchy count + valid-parent count.
+- all_project_issue_count = eligible_issue_count + both new hierarchy counts +
+  excluded_non_progress_issue_count. Ignored unestimated rows remain eligible.
+
+Both new counters are present in default results and evidence metrics. New
+excluded-row reason `invalid_hierarchy` takes priority over status/tracker and
+unestimated reasons, has zero weight and changes no progress values. is_parent
+and children_count still describe actual global direct children independently
+of NULL boundaries. No automatic hierarchy repair is performed.
+
+Contract 1.0, evidence schema 1.0 and algorithm 1.2 remain unchanged. PPH's
+existing adapter preserves the supplied metrics and new reason; PB continues
+to consume the unchanged progress fields. Consumers must tolerate additional
+metric keys and reason strings. No existing snapshots are rewritten.
+
+### 1.3.21 qa2 live REST correction
+
+HTTP JSON/XML is distinct from Ruby PublicApi::V1. With no usable weight,
+JSON percent_done/raw_percent_done now return null (XML nil=true), with
+progress_available=false and unavailable_reason. Previously REST returned
+misleading numeric zeros. Clients must handle null. Real zero progress remains
+numeric 0 with progress_available=true. Ruby contract, evidence and algorithm
+versions remain unchanged.
 
 ## Loading
 
